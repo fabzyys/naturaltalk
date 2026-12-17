@@ -90,3 +90,4 @@ Run `npm run build` and then `npm start` with the same environment variables set
 - The rate limiter is in memory, so it resets on restart and is per instance. For several instances or serverless scaling, replace it with a shared store such as Redis or Upstash.
 - Translations come from a language model, so review important messages before sending them.
 - Messages are limited to 2000 characters.
+
