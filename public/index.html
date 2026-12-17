@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>NaturalTalk</title>
+<style>
+  :root {
+    --grad: linear-gradient(135deg, #7c5cff 0%, #ff6ec7 50%, #ffb347 100%);
+    --grad-cool: linear-gradient(135deg, #4facfe 0%, #7c5cff 100%);
+    --bg: #faf7ff; --card: rgba(255,255,255,.85); --text: #1f1a33; --muted: #7a7192;
+    --line: rgba(124,92,255,.14); --shadow: 0 10px 40px -12px rgba(124,92,255,.25); --danger: #e5484d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #120e24; --card: rgba(34,28,62,.88); --text: #f4f1ff; --muted: #a79fc7;
+      --line: rgba(160,140,255,.18); --shadow: 0 10px 40px -12px rgba(0,0,0,.6); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; color: var(--text); background: var(--bg); overflow-x: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  svg.i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
+  .flag { width: 28px; height: 19px; border-radius: 4px; flex: none; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+
+  .blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .blob { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(70px); opacity: .55; animation: drift 18s ease-in-out infinite alternate; }
+  .b1 { background: #ff8fd0; top: -15vmax; left: -12vmax; }
+  .b2 { background: #7fd3ff; bottom: -18vmax; right: -14vmax; animation-duration: 22s; }
+  .b3 { background: #ffd28a; top: 35%; left: 40%; width: 36vmax; height: 36vmax; animation-duration: 26s; }
+  @media (prefers-color-scheme: dark) { .blob { opacity: .25; } }
+  @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(6vmax,4vmax) scale(1.12); } }
+
+  main { max-width: 660px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .rise { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+  .d1 { animation-delay: .08s; } .d2 { animation-delay: .16s; } .d3 { animation-delay: .24s; }
+
+  header { text-align: center; padding-top: 8px; }
+  .logo { width: 64px; height: 64px; margin: 0 auto; display: block; animation: wiggle 3s ease-in-out infinite; filter: drop-shadow(0 8px 16px rgba(124,92,255,.35)); }
+  @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  h1 { margin: 6px 0 2px; font-size: 2.2rem; font-weight: 800; letter-spacing: -.03em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 200% auto; animation: shine 6s linear infinite; }
+  @keyframes shine { to { background-position: 200% center; } }
+  .tagline { margin: 0; color: var(--muted); font-size: .95rem; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); padding: 16px 18px; transition: transform .3s, box-shadow .3s; }
+
+  .langs { display: flex; align-items: center; gap: 10px; padding: 10px; }
+  .lang-pill { flex: 1; min-height: 52px; padding: 10px 8px; border-radius: 18px; font-weight: 600; font-size: .92rem; color: #fff; background: var(--grad-cool); display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 18px -6px rgba(79,172,254,.6); }
+  .lang-pill.to { background: var(--grad); box-shadow: 0 6px 18px -6px rgba(255,110,199,.6); }
+  .lang-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lang-pill.flip { animation: flip .45s ease; }
+  @keyframes flip { 0% { transform: rotateX(90deg); opacity: 0; } 100% { transform: rotateX(0); opacity: 1; } }
+  .swap { flex: none; width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer; color: #fff; background: var(--grad); box-shadow: 0 8px 22px -6px rgba(124,92,255,.7); transition: transform .5s cubic-bezier(.3,1.4,.5,1); display: flex; align-items: center; justify-content: center; }
+  .swap svg.i { width: 22px; height: 22px; }
+  .swap:hover { transform: scale(1.08); }
+  .swap.spin { transform: rotate(180deg); }
+  .swap:active { transform: scale(.9); }
+
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: .9rem; font-weight: 500; transition: all .25s; display: inline-flex; align-items: center; gap: 6px; }
+  .seg button:hover { color: var(--text); }
+  .seg button[aria-checked="true"] { background: var(--grad); color: #fff; box-shadow: 0 4px 12px -4px rgba(124,92,255,.7); }
+  .toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--muted); font-size: .92rem; font-weight: 500; user-select: none; }
+  .toggle input { appearance: none; width: 44px; height: 26px; border-radius: 999px; background: rgba(124,92,255,.2); position: relative; cursor: pointer; transition: background .3s; margin: 0; }
+  .toggle input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .3s cubic-bezier(.3,1.3,.5,1); box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .toggle input:checked { background: var(--grad); }
+  .toggle input:checked::after { transform: translateX(18px); }
+
+  .recipient { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; }
+  .recipient .label { font-size: .92rem; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .recipient .label svg.i { width: 18px; height: 18px; color: #ff6ec7; }
+  .recipient[hidden] { display: none !important; }
+
+  .input-card:focus-within { transform: translateY(-2px); box-shadow: 0 16px 50px -12px rgba(124,92,255,.4); }
+  textarea { width: 100%; min-height: 120px; resize: vertical; border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 1.08rem; line-height: 1.55; }
+  textarea::placeholder { color: var(--muted); }
+  .meta { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; color: var(--muted); margin-top: 8px; }
+  .link-btn { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: .88rem; font-weight: 600; padding: 4px 8px; border-radius: 8px; }
+  .link-btn:hover { color: var(--danger); background: rgba(229,72,77,.08); }
+
+  .primary { position: relative; overflow: hidden; border: 0; border-radius: 20px; padding: 16px; cursor: pointer; background: var(--grad); background-size: 200% 200%; color: #fff; font-size: 1.05rem; font-weight: 700; box-shadow: 0 14px 30px -10px rgba(124,92,255,.7); transition: transform .2s, box-shadow .2s, opacity .2s; animation: gradmove 8s ease infinite; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  @keyframes gradmove { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  .primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 18px 36px -10px rgba(124,92,255,.8); }
+  .primary:active:not(:disabled) { transform: scale(.98); }
+  .primary:disabled { opacity: .45; cursor: not-allowed; animation: none; background: linear-gradient(135deg,#a9a2c4,#b8b1d1); box-shadow: none; }
+  .spinner { width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .output { min-height: 150px; position: relative; overflow: hidden; }
+  .output::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--grad); background-size: 200% 100%; animation: gradmove 6s linear infinite; }
+  .out-text { margin: 0; white-space: pre-wrap; font-size: 1.12rem; line-height: 1.6; animation: rise .5s both; }
+  .placeholder { color: var(--muted); margin: 0; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
+  .placeholder svg.i { width: 28px; height: 28px; color: #b39dff; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+  .skeleton { display: flex; flex-direction: column; gap: 10px; padding: 6px 0; }
+  .skeleton div { height: 14px; border-radius: 8px; width: 100%; background: linear-gradient(90deg, rgba(124,92,255,.12) 25%, rgba(255,110,199,.28) 50%, rgba(124,92,255,.12) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; }
+  .skeleton div:nth-child(2) { width: 82%; } .skeleton div:nth-child(3) { width: 58%; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
+  .copy-row { display: flex; justify-content: flex-end; margin-top: 14px; }
+  .copy { border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; font-size: .9rem; font-weight: 600; background: var(--grad-cool); color: #fff; box-shadow: 0 6px 16px -6px rgba(79,172,254,.7); transition: transform .2s, background .3s; display: inline-flex; align-items: center; gap: 6px; }
+  .copy:hover { transform: translateY(-1px); }
+  .copy.done { background: linear-gradient(135deg,#12a46b,#4cd39a); animation: pop .4s; }
+  @keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+  .explanation { background: linear-gradient(135deg, rgba(79,172,254,.16), rgba(255,110,199,.16)); border: 1px solid var(--line); border-radius: 24px; padding: 16px 18px; font-size: .95rem; line-height: 1.55; animation: rise .5s both; }
+  .explanation strong { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 1rem; }
+
+  .notice { border-radius: 20px; padding: 14px 16px; font-size: .95rem; line-height: 1.5; display: flex; gap: 12px; align-items: flex-start; animation: rise .4s both; }
+  .notice > svg.i { width: 20px; height: 20px; margin-top: 1px; }
+  .notice.error { background: rgba(229,72,77,.1); color: var(--danger); border: 1px solid rgba(229,72,77,.25); }
+  .notice.error.shake { animation: shake .5s; }
+  .notice.info { background: rgba(124,92,255,.1); color: var(--text); border: 1px solid var(--line); }
+  .notice > span { flex: 1; }
+  .notice button { border: 0; background: none; cursor: pointer; color: inherit; font-size: 1.2rem; line-height: 1; padding: 0 2px; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="flag-uk" viewBox="0 0 60 30">
+      <clipPath id="fuk-s"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+      <clipPath id="fuk-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+      <g clip-path="url(#fuk-s)">
+        <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#fuk-t)" stroke="#C8102E" stroke-width="4"/>
+        <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+      </g>
+    </symbol>
+    <symbol id="flag-es" viewBox="0 0 30 20">
+      <rect width="30" height="20" fill="#AA151B"/>
+      <rect y="5" width="30" height="10" fill="#F1BF00"/>
+    </symbol>
+    <symbol id="i-logo" viewBox="0 0 64 64">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset=".5" stop-color="#ff6ec7"/><stop offset="1" stop-color="#ffb347"/></linearGradient></defs>
+      <path d="M32 6c14.4 0 26 9.6 26 21.5S46.4 49 32 49c-2.6 0-5.1-.3-7.5-1L12 56l4.6-11.6C10.4 40 6 34.6 6 27.5 6 15.6 17.6 6 32 6z" fill="url(#lg)"/>
+      <path d="M22 24h20M22 32h13" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M50 8l1.6 3.4L55 13l-3.4 1.6L50 18l-1.6-3.4L45 13l3.4-1.6z" fill="#fff" opacity=".9"/>
+    </symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 16-9 0 12-4 16-9 16zM4 20L14 10"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></symbol>
+  </defs>
+</svg>
+
+<div class="blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<main>
+  <header class="rise">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-logo"/></svg>
+    <h1>NaturalTalk</h1>
+    <p class="tagline">Messages that sound like a native wrote them</p>
+  </header>
+
+  <div class="card langs rise d1">
+    <div class="lang-pill" id="fromPill"><svg class="flag"><use id="fromFlag" href="#flag-uk"/></svg><span id="fromLabel">English (UK)</span></div>
+    <button class="swap" id="swapBtn" aria-label="Swap languages"><svg class="i"><use href="#i-swap"/></svg></button>
+    <div class="lang-pill to" id="toPill"><svg class="flag"><use id="toFlag" href="#flag-es"/></svg><span id="toLabel">Spanish (Spain)</span></div>
+  </div>
+
+  <div class="card recipient rise d1" id="recipientBox">
+    <span class="label"><svg class="i"><use href="#i-heart"/></svg>Talking to</span>
+    <div class="seg" role="radiogroup" aria-label="Who you are talking to">
+      <button role="radio" data-recipient="her" aria-checked="true">Her</button>
+      <button role="radio" data-recipient="him" aria-checked="false">Him</button>
+    </div>
+  </div>
+
+  <div class="row rise d2">
+    <div class="seg" role="radiogroup" aria-label="Translation style">
+      <button role="radio" data-style="natural" aria-checked="true"><svg class="i"><use href="#i-leaf"/></svg>Natural</button>
+      <button role="radio" data-style="casual" aria-checked="false"><svg class="i"><use href="#i-smile"/></svg>Casual</button>
+      <button role="radio" data-style="accurate" aria-checked="false"><svg class="i"><use href="#i-target"/></svg>Accurate</button>
+    </div>
+    <label class="toggle"><input type="checkbox" id="explainToggle" /> Explain translation</label>
+  </div>
+
+  <section class="card input-card rise d2">
+    <textarea id="input" placeholder="Type your message here…" maxlength="2000"></textarea>
+    <div class="meta">
+      <span><span id="count">0</span>/2000 · Ctrl+Enter to translate</span>
+      <button class="link-btn" id="clearBtn" hidden>Clear</button>
+    </div>
+  </section>
+
+  <button class="primary rise d3" id="translateBtn" disabled>Translate</button>
+
+  <div id="notice" class="notice error" role="alert" hidden></div>
+
+  <section class="card output rise d3" aria-live="polite">
+    <div id="outputArea"></div>
+    <div class="copy-row" id="copyRow" hidden>
+      <button class="copy" id="copyBtn"><svg class="i"><use href="#i-copy"/></svg>Copy translation</button>
+    </div>
+  </section>
+
+  <section class="explanation" id="explanationBox" hidden>
+    <strong><svg class="i"><use href="#i-bulb"/></svg>Why this translation</strong>
+    <span id="explanationText"></span>
+  </section>
+</main>
+
+<script>
+(() => {
+  const MODEL = "claude-sonnet-4-6";
+
+  const LANGS = {
+    "en-es": { from: "English (UK)", fromFlag: "#flag-uk", to: "Spanish (Spain)", toFlag: "#flag-es", hint: "Type your message here…", out: "Your natural translation will appear here" },
+    "es-en": { from: "Spanish (Spain)", fromFlag: "#flag-es", to: "English (UK)", toFlag: "#flag-uk", hint: "Escribe tu mensaje aquí…", out: "La traducción aparecerá aquí" },
+  };
+
+  const STYLE_NOTES = {
+    natural: "Style: natural. Everyday native conversation.",
+    casual: "Style: casual. Relaxed, informal messaging, including natural colloquialisms where they fit.",
+    accurate: "Style: accurate. Keep the precise meaning and structure as closely as possible without sounding robotic.",
+  };
+
+  const RECIPIENT_NOTES = {
+    her: "The person being addressed is a WOMAN. Every Spanish word that agrees with her (adjectives, participles, nouns like 'the one who', 'cansada', 'bienvenida', 'guapa', 'lista') must use feminine -a endings. Never use masculine -o endings for her.",
+    him: "The person being addressed is a MAN. Every Spanish word that agrees with him (adjectives, participles, 'bienvenido', 'cansado', 'guapo', 'listo') must use masculine -o endings.",
+  };
+
+  const BASE_PROMPT = `You are an expert native-level conversational translator specialising in British English and Spanish from Spain.
+Translate messages so they sound as though a native speaker originally wrote them. You are not a literal translation engine.
+Preserve meaning, personality, affection, humour, sarcasm and emotional intent. Do not exaggerate affection or add information. Do not remove meaningful information.
+Prefer everyday vocabulary and natural word order. Avoid overly formal language. "I miss you" becomes "te echo de menos", not a literal rendering.
+Keep casual messaging style: avoid unnecessary opening question or exclamation marks, excessive commas, unnecessary full stops and quotation marks. Keep punctuation where it aids readability. Preserve emojis and abbreviations. Never add bullet points.
+Choose the best meaning when a phrase is ambiguous.
+Output format (strict): respond with only one JSON object and nothing else, no Markdown and no code fences:
+{"translation": "<the translated message only>", "explanation": "<explanation or empty string>"}`;
+
+  const $ = (id) => document.getElementById(id);
+  const input = $("input");
+  const translateBtn = $("translateBtn");
+  const state = { direction: "en-es", recipient: "her", style: "natural", explain: false, output: "", explanation: "", lastKey: null, loading: false };
+
+  function buildSystem() {
+    const parts = [BASE_PROMPT];
+    if (state.direction === "en-es") {
+      parts.push("Direction: translate from English (United Kingdom) into Spanish (Spain). Use authentic everyday Spanish from Spain (móvil, coche, ordenador, vale where natural). Never Mexican or Latin American Spanish.");
+      parts.push(RECIPIENT_NOTES[state.recipient]);
+    } else {
+      parts.push("Direction: translate from Spanish (Spain) into English (United Kingdom). Use natural British English. Never American English. Spanish gender endings (-o/-a) refer to the speaker or the subject; translate naturally without adding gendered English.");
+    }
+    parts.push(STYLE_NOTES[state.style]);
+    parts.push(state.explain
+      ? "The explanation field is REQUESTED: briefly (2 to 4 short sentences) explain why you chose this expression, whether a more literal option exists, and whether the phrase is common in Spain. Never place it in the translation field."
+      : "The explanation field is NOT requested: always set it to an empty string.");
+    return parts.join("\n\n");
+  }
+
+  function parseReply(raw) {
+    const start = raw.indexOf("{"), end = raw.lastIndexOf("}");
+    if (start < 0 || end < 0) throw new Error("format");
+    const parsed = JSON.parse(raw.slice(start, end + 1));
+    if (typeof parsed.translation !== "string" || !parsed.translation.trim()) throw new Error("format");
+    return {
+      translation: parsed.translation.trim(),
+      explanation: typeof parsed.explanation === "string" ? parsed.explanation.trim() : "",
+    };
+  }
+
+  async function callClaude(text) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({ text, direction: state.direction, recipient: state.recipient, style: state.style, explain: state.explain }),
+      });
+      if (!res.ok) throw new Error("status:" + res.status);
+      const data = await res.json();
+      if (!data.translation) throw new Error("format");
+      return { translation: data.translation, explanation: data.explanation || "" };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function friendly(err) {
+    if (err.name === "AbortError") return "That took too long. Please try again.";
+    if (err.message && err.message.startsWith("status:")) {
+      const code = Number(err.message.split(":")[1]);
+      if (code === 429) return "You're translating quite fast. Give it a moment and try again.";
+      if (code >= 500) return "The translator is busy right now. Please try again in a moment.";
+      return "The translator couldn't finish that message. Please try again.";
+    }
+    if (err instanceof TypeError) return "Couldn't reach the translator. Check your internet connection and try again.";
+    if (err instanceof SyntaxError || err.message === "format") return "The translation came back in an unexpected format. Please try again.";
+    return "Something went wrong. Please try again.";
+  }
+
+  let noticeTimer = null;
+  const ICON = { error: "i-alert", info: "i-info" };
+  function showNotice(message, kind = "error") {
+    const n = $("notice");
+    n.className = "notice " + kind;
+    n.innerHTML = `<svg class="i"><use href="#${ICON[kind]}"/></svg><span></span><button aria-label="Dismiss"><svg class="i"><use href="#i-close"/></svg></button>`;
+    n.querySelector("span").textContent = message;
+    n.querySelector("button").onclick = hideNotice;
+    n.hidden = false;
+    if (kind === "error") { n.classList.remove("shake"); void n.offsetWidth; n.classList.add("shake"); }
+    clearTimeout(noticeTimer);
+    if (kind !== "error") noticeTimer = setTimeout(hideNotice, 4000);
+  }
+  function hideNotice() { $("notice").hidden = true; }
+
+  async function translate() {
+    const text = input.value.trim();
+    if (!text || state.loading) return;
+
+    const key = JSON.stringify([text, state.direction, state.recipient, state.style, state.explain]);
+    if (key === state.lastKey && state.output) {
+      showNotice("That's already translated. Change the message or an option to translate again.", "info");
+      return;
+    }
+
+    hideNotice();
+    state.loading = true;
+    render();
+    try {
+      const result = await callClaude(text);
+      state.output = result.translation;
+      state.explanation = result.explanation;
+      state.lastKey = key;
+    } catch (err) {
+      state.output = ""; state.explanation = ""; state.lastKey = null;
+      showNotice(friendly(err), "error");
+    } finally {
+      state.loading = false;
+      render();
+    }
+  }
+
+  function render() {
+    const L = LANGS[state.direction];
+    $("fromLabel").textContent = L.from;
+    $("toLabel").textContent = L.to;
+    $("fromFlag").setAttribute("href", L.fromFlag);
+    $("toFlag").setAttribute("href", L.toFlag);
+    input.placeholder = L.hint;
+    $("count").textContent = input.value.length;
+    $("clearBtn").hidden = !input.value;
+
+    $("recipientBox").hidden = state.direction !== "en-es";
+    document.querySelectorAll("[data-recipient]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.recipient === state.recipient)));
+
+    translateBtn.disabled = state.loading || !input.value.trim();
+    translateBtn.innerHTML = state.loading ? '<span class="spinner"></span>Translating…' : "Translate";
+
+    const area = $("outputArea");
+    if (state.loading) {
+      area.innerHTML = '<div class="skeleton"><div></div><div></div><div></div></div>';
+    } else if (state.output) {
+      area.innerHTML = "";
+      const p = document.createElement("p");
+      p.className = "out-text";
+      p.textContent = state.output;
+      area.appendChild(p);
+    } else {
+      area.innerHTML = '<p class="placeholder"><svg class="i"><use href="#i-eye"/></svg><span></span></p>';
+      area.querySelector("span").textContent = L.out;
+    }
+
+    $("copyRow").hidden = !state.output || state.loading;
+    const showExplain = state.explain && state.explanation && !state.loading;
+    $("explanationBox").hidden = !showExplain;
+    $("explanationText").textContent = state.explanation;
+  }
+
+  function swap() {
+    const btn = $("swapBtn");
+    btn.classList.add("spin");
+    setTimeout(() => btn.classList.remove("spin"), 500);
+    state.direction = state.direction === "en-es" ? "es-en" : "en-es";
+    ["fromPill", "toPill"].forEach(id => { const el = $(id); el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); });
+    if (state.output) input.value = state.output;
+    state.output = ""; state.explanation = ""; state.lastKey = null;
+    hideNotice(); render();
+  }
+
+  function clearAll() {
+    input.value = ""; state.output = ""; state.explanation = ""; state.lastKey = null;
+    hideNotice(); render(); input.focus();
+  }
+
+  async function copyOutput() {
+    if (!state.output) return;
+    const btn = $("copyBtn");
+    try { await navigator.clipboard.writeText(state.output); }
+    catch { showNotice("Couldn't copy automatically. Select the text and copy it manually."); return; }
+    btn.innerHTML = '<svg class="i"><use href="#i-check"/></svg>Copied';
+    btn.classList.add("done");
+    setTimeout(() => { btn.innerHTML = '<svg class="i"><use href="#i-copy"/></svg>Copy translation'; btn.classList.remove("done"); }, 1600);
+  }
+
+  input.addEventListener("input", () => { state.lastKey = state.lastKey; render(); });
+  input.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); translate(); } });
+  translateBtn.addEventListener("click", translate);
+  $("swapBtn").addEventListener("click", swap);
+  $("clearBtn").addEventListener("click", clearAll);
+  $("copyBtn").addEventListener("click", copyOutput);
+  $("explainToggle").addEventListener("change", (e) => { state.explain = e.target.checked; state.lastKey = null; render(); });
+
+  document.querySelectorAll("[data-recipient]").forEach(btn => btn.addEventListener("click", () => {
+    state.recipient = btn.dataset.recipient; state.lastKey = null; render();
+  }));
+  document.querySelectorAll("[data-style]").forEach(btn => btn.addEventListener("click", () => {
+    state.style = btn.dataset.style; state.lastKey = null;
+    document.querySelectorAll("[data-style]").forEach(b => b.setAttribute("aria-checked", String(b === btn)));
+  }));
+
+  render();
+})();
+</script>
+</body>
+</html>
